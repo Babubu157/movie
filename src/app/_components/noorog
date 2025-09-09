@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { GetPopularApi } from "./_components/hooks/GetPoplularApi"; // Corrected import path
+import { GetUpcomingApi } from "./_components/hooks/GetUpcomingApi";
+import { GetTopRatedApi } from "./_components/hooks/GetTopRatedApi";
+
+import { Header } from "./_components/Header";
+import { CarouselBtn } from "./_components/Carousel";
+import { MovieSection } from "./_components/MovieSection";
+import { Footer } from "./_components/Footer";
+
+export default function HomePage() {
+  const [popularMovies, setPopularMovies] = useState([]);
+  const [upcomingMovies, setUpcomingMovies] = useState([]);
+  const [topRatedMovies, setTopRatedMovies] = useState([]);
+
+  useEffect(() => {
+    const fetchAllMovies = async () => {
+      const [popularRes, upcomingRes, topRatedRes] = await Promise.all([
+        GetPopularApi(),
+        GetUpcomingApi(),
+        GetTopRatedApi(),
+      ]);
+
+      setPopularMovies(popularRes?.results?.slice(0, 10) || []);
+      setUpcomingMovies(upcomingRes?.results?.slice(0, 10) || []);
+      setTopRatedMovies(topRatedRes?.results?.slice(0, 10) || []);
+    };
+
+    fetchAllMovies();
+  }, []);
+
+  return (
+    <div>
+      <Header />
+      <CarouselBtn />
+      <MovieSection title="Upcoming" movies={upcomingMovies} />
+      <MovieSection title="Popular" movies={popularMovies} />
+      <MovieSection title="Top Rated" movies={topRatedMovies} />
+      <Footer />
+    </div>
+  );
+}
